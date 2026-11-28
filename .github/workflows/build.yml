@@ -1,0 +1,43 @@
+
+name: Build STARMC ProxyGuard
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Extract source
+        run: |
+          mkdir source
+          unzip -q ./*.zip -d source
+
+      - name: Build JAR
+        run: |
+          POM=$(find source -name pom.xml -print -quit)
+          test -n "$POM"
+          mvn -B -f "$POM" package
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: STARMC-ProxyGuard
+          path: source/**/target/*.jar
+          if-no-files-found: error
